@@ -2,6 +2,7 @@
 import { useI18n } from 'vue-i18n'
 import { BugOutlined, FileTextOutlined } from '@ant-design/icons-vue'
 import { computed, reactive, watch } from 'vue'
+import { isRemoteWeb } from '@/utils/environment'
 import { useLogPatternDebug } from '../composables/useLogPatternDebug'
 import type { PushLogPattern } from '../composables/usePushLogPatterns'
 
@@ -90,7 +91,11 @@ const configPreview = computed(() => {
               style="width: 80px"
             />
             <span class="debug-toolbar-hint">{{ t('core.edit.lines') }}</span>
+            <a-typography-text v-if="isRemoteWeb" type="secondary">
+              {{ t('bootstrap.comp.remoteDesktopOnly') }}
+            </a-typography-text>
             <a-button
+              v-else
               type="primary"
               size="small"
               :loading="debug.loadingLog"
