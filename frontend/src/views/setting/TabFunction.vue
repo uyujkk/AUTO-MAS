@@ -311,7 +311,8 @@ const handleVirtualDisplayModeChange = (value: unknown) => {
     </SectionCard>
 
     <!-- 个人版编排的「并非神秘入口」已移入神秘入口，这里只留群友的「神秘入口」一个入口 -->
-    <div class="flavor-entries">
+    <!-- 神秘入口读取本机设备指纹，远程网关不转发 /api/mystery -->
+    <div v-if="!isRemoteWeb" class="flavor-entries">
       <a-button
         type="text"
         size="small"
