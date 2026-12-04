@@ -11,6 +11,7 @@ import {
 import type { GlobalConfig } from '@/api'
 import type { SettingChangeHandler } from './settingTypes'
 import { useVirtualDisplaySettings } from './useVirtualDisplaySettings'
+import { isRemoteWeb } from '@/utils/environment'
 import { openExternalUrl } from '@/utils/openExternal'
 import { navigateTo } from '@/router'
 import SectionCard from '@/components/ui/SectionCard.vue'
@@ -182,7 +183,12 @@ const handleVirtualDisplayModeChange = (value: unknown) => {
     <FailureReplaySettings :settings="settings" :handle-setting-change="handleSettingChange" />
 
     <!-- 虚拟显示器：驱动下载入口收进卡片头部，操作按钮与检测结果留在卡片内 -->
-    <SectionCard :title="t('core.setting.display.section')" :icon="DesktopOutlined">
+    <!-- 虚拟显示器操作主机的显示设备，远程网关不转发 -->
+    <SectionCard
+      v-if="!isRemoteWeb"
+      :title="t('core.setting.display.section')"
+      :icon="DesktopOutlined"
+    >
       <template #actions>
         <a-button type="link" size="small" class="header-link" @click="openVddDownload">
           {{ t('core.setting.display.download') }}

@@ -1,4 +1,5 @@
 import { computed, onMounted, ref } from 'vue'
+import { isRemoteWeb } from '@/utils/environment'
 import { useI18n } from 'vue-i18n'
 import { message } from 'ant-design-vue'
 import { ActionService, GetService, type GlobalConfig, type VirtualDisplayCheckOut } from '@/api'
@@ -29,7 +30,8 @@ export function useVirtualDisplaySettings(settings: () => GlobalConfig) {
     }
   }
 
-  onMounted(refreshVirtualDisplayStatus)
+  // 远程网页不显示虚拟显示器设置，也不读取主机显示设备状态
+  if (!isRemoteWeb) onMounted(refreshVirtualDisplayStatus)
 
   // 驱动不可用时禁用开关，避免「开了但永远不生效」的假保障。
   // 但**已经开着**的时候必须留出关掉的余地，否则用户连关都关不掉。

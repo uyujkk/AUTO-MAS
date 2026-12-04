@@ -38,8 +38,7 @@ const afterOptions = computed(() =>
     { label: t('core.queue.action.Logoff'), value: PowerSignal.LOGOFF },
   ].map(option => ({
     ...option,
-    disabled:
-      option.value === PowerSignal.RESTART_SELF && restartSelfUnavailable(),
+    disabled: option.value === PowerSignal.RESTART_SELF && restartSelfUnavailable(),
   }))
 )
 

@@ -3,6 +3,7 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { OpenAPI } from '@/api'
 import { useMcpApi } from '@/composables/useMcpApi'
+import { isRemoteWeb } from '@/utils/environment'
 
 const { t } = useI18n()
 const { status, loading, retrying, error, refresh, retry, dispose } = useMcpApi()
@@ -72,7 +73,7 @@ onUnmounted(() => {
                   <a-tag :color="statusColor">{{ description }}</a-tag>
                 </a-space>
                 <a-button
-                  v-if="status.state === 'failed'"
+                  v-if="status.state === 'failed' && !isRemoteWeb"
                   type="primary"
                   :loading="retrying"
                   :disabled="retrying || status.error === 'cleanup_failed'"
