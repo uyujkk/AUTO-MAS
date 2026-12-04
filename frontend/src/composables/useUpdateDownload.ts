@@ -16,6 +16,7 @@ import { createLowSpeedDetector } from '@/composables/updateDownloadSpeed'
 import { formatBytes, formatSpeed } from '@/utils/byteFormat'
 import { updateDownloadApi, type UpdateDownloadSnapshot } from '@/services/updateDownloadApi'
 import type { ChangelogData } from '@/utils/changelog'
+import { isRemoteWeb } from '@/utils/environment'
 import { beginAnalyticsOperation } from '@/utils/analytics'
 import { analyticsUpdateSource, beginDownloadAnalytics } from '@/utils/updateAnalytics'
 import type { AnalyticsEventProps } from '@/types/analytics'
@@ -308,6 +309,8 @@ async function refreshUpdateDownloadSnapshot(): Promise<void> {
 
 /** 在主连接建立前注册更新下载常驻订阅；幂等。 */
 export function bootstrapUpdateDownloadSubscriptions(): void {
+  // 安装器更新只在主机桌面进行，远程网关不转发 /api/update
+  if (isRemoteWeb) return
   ensureSubscription()
   if (!disposeConnectedListener) {
     disposeConnectedListener = onConnected(refreshUpdateDownloadSnapshot)
