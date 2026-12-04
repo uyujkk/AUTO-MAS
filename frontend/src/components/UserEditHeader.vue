@@ -53,7 +53,7 @@
       </a-button>
 
       <a-button
-        v-if="showFolderButton"
+        v-if="showFolderButton && !isRemoteWeb"
         :size="buttonSize"
         :loading="folderLoading"
         @click="handleOpenFolder"
@@ -85,6 +85,7 @@ import { computed } from 'vue'
 import type { RouteLocationRaw } from 'vue-router'
 import { ArrowLeftOutlined, FolderOpenOutlined, SettingOutlined } from '@ant-design/icons-vue'
 import { useUserApi } from '@/composables/useUserApi'
+import { isRemoteWeb } from '@/utils/environment'
 
 const { t } = useI18n()
 

@@ -1,5 +1,5 @@
 import '@/utils/browserDevElectronAPI'
-import { setHostUtcOffset } from '@/utils/hostTime'
+import { applyHostMeta } from '@/utils/hostTime'
 
 type IdleWindow = Window & {
   requestIdleCallback?: (callback: () => void, options?: { timeout: number }) => number
@@ -47,12 +47,23 @@ async function prefetchRoutePages(): Promise<void> {
 }
 
 // Schedules and history follow the host clock, which may be in another time zone.
+// A slow network must not keep the page blank: the WebSocket handshake reads the
+// same metadata again and fills the offset in later.
+const HOST_ZONE_TIMEOUT_MS = 5000
+
 async function loadHostZone(): Promise<void> {
+  const controller = new AbortController()
+  const timer = window.setTimeout(() => controller.abort(), HOST_ZONE_TIMEOUT_MS)
   try {
-    const meta = await (await fetch('/api/core/ws_meta')).json()
-    if (Number.isInteger(meta.hostUtcOffsetMinutes)) setHostUtcOffset(meta.hostUtcOffsetMinutes)
+    const response = await fetch('/api/core/ws_meta', {
+      cache: 'no-store',
+      signal: controller.signal,
+    })
+    if (response.ok) applyHostMeta(await response.json())
   } catch {
-    // Without the host offset times fall back to the browser's zone.
+    // Without the host offset times fall back to the browser's zone for now.
+  } finally {
+    window.clearTimeout(timer)
   }
 }
 

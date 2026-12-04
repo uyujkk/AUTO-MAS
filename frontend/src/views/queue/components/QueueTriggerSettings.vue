@@ -5,6 +5,7 @@ import { message } from 'ant-design-vue'
 import type { QueueConfig_Info, QueueUpdateIn } from '@/api'
 import { PowerSignal } from '@/api'
 import { queueApi } from '@/composables/useQueueApi'
+import { restartSelfUnavailable } from '@/utils/hostTime'
 import SettingToggleButton from '@/components/SettingToggleButton.vue'
 import FieldLabelWithHint from '@/components/FieldLabelWithHint.vue'
 
@@ -24,17 +25,23 @@ const delay = ref<number | null>(1)
 const saving = ref(false)
 
 // 完成后操作选项。label 随语言变，必须是 computed
-const afterOptions = computed(() => [
-  { label: t('core.queue.action.NoAction'), value: PowerSignal.NO_ACTION },
-  { label: t('core.queue.action.Shutdown'), value: PowerSignal.SHUTDOWN },
-  { label: t('core.queue.action.ShutdownForce'), value: PowerSignal.SHUTDOWN_FORCE },
-  { label: t('core.queue.action.Reboot'), value: PowerSignal.REBOOT },
-  { label: t('core.queue.action.Hibernate'), value: PowerSignal.HIBERNATE },
-  { label: t('core.queue.action.Sleep'), value: PowerSignal.SLEEP },
-  { label: t('core.queue.action.KillSelf'), value: PowerSignal.KILL_SELF },
-  { label: t('core.queue.action.RestartSelf'), value: PowerSignal.RESTART_SELF },
-  { label: t('core.queue.action.Logoff'), value: PowerSignal.LOGOFF },
-])
+const afterOptions = computed(() =>
+  [
+    { label: t('core.queue.action.NoAction'), value: PowerSignal.NO_ACTION },
+    { label: t('core.queue.action.Shutdown'), value: PowerSignal.SHUTDOWN },
+    { label: t('core.queue.action.ShutdownForce'), value: PowerSignal.SHUTDOWN_FORCE },
+    { label: t('core.queue.action.Reboot'), value: PowerSignal.REBOOT },
+    { label: t('core.queue.action.Hibernate'), value: PowerSignal.HIBERNATE },
+    { label: t('core.queue.action.Sleep'), value: PowerSignal.SLEEP },
+    { label: t('core.queue.action.KillSelf'), value: PowerSignal.KILL_SELF },
+    { label: t('core.queue.action.RestartSelf'), value: PowerSignal.RESTART_SELF },
+    { label: t('core.queue.action.Logoff'), value: PowerSignal.LOGOFF },
+  ].map(option => ({
+    ...option,
+    disabled:
+      option.value === PowerSignal.RESTART_SELF && restartSelfUnavailable(),
+  }))
+)
 
 watch(
   () => props.info,

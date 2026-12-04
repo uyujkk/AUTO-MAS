@@ -71,7 +71,7 @@ import DragHandle from '@/components/DragHandle.vue'
 import DraggableTableShell from './DraggableTableShell.vue'
 import QueueWeekdaySelect from './QueueWeekdaySelect.vue'
 import { useI18n } from 'vue-i18n'
-import { ref, nextTick, watch } from 'vue'
+import { computed, ref, nextTick, watch } from 'vue'
 import { message } from 'ant-design-vue'
 import { PlusOutlined } from '@ant-design/icons-vue'
 import type { Dayjs } from 'dayjs'
@@ -102,14 +102,13 @@ const emit = defineEmits<{
 const loading = ref(false)
 const isDraggingTimeSet = ref(false)
 
-// 时间处理工具函数
-const timeOffset = displayUtcOffset()
-const zoneNote = isRemoteWeb
-  ? ` (${t('bootstrap.comp.remoteHostTime', { zone: hostZoneLabel() })})`
-  : ''
-const parseTimeString = (value: string) => parseConfigTime(value, timeOffset)
+// 时间处理工具函数：每次调用时读取主机偏移，切换语言或重连后偏移变化都会更新
+const zoneNote = computed(() =>
+  isRemoteWeb ? ` (${t('bootstrap.comp.remoteHostTime', { zone: hostZoneLabel() })})` : ''
+)
+const parseTimeString = (value: string) => parseConfigTime(value, displayUtcOffset())
 const formatTimeValue = (value: Dayjs | string, original: string) =>
-  serializeConfigTime(value, original, timeOffset)
+  serializeConfigTime(value, original, displayUtcOffset())
 
 // 星期排序工具函数
 type DayOfWeek = 'Monday' | 'Tuesday' | 'Wednesday' | 'Thursday' | 'Friday' | 'Saturday' | 'Sunday'
